@@ -57,3 +57,29 @@ rmw_qos_profile_t custom_qos = rmw_qos_profile_default;  // Could be any of the 
 auto sub = image_transport::create_subscription(node_.get(), "in_image_base_topic", imageCallback, "raw", custom_qos);
 auto pub = image_transport::create_publisher(node_.get(), "out_image_base_topic", custom_qos);
 ```
+
+Similar methods are available for `CameraPublisher` and `CameraSubscription`
+
+```
+#include "rclcpp/rclcpp.hpp"
+#include "image_transport/image_transport.h"
+
+void cameraCallback(
+  const sensor_msgs::msg::Image::ConstSharedPtr & msg,
+  const sensor_msgs::msg::CameraInfo::ConstSharedPtr & info) 
+{
+  // ...
+}
+
+auto node_ = rclcpp::Node::make_shared("test_subscriber");
+rmw_qos_profile_t custom_qos = rmw_qos_profile_default;  // Could be any of the profiles or completely custom
+auto sub = image_transport::create_camera_subscription(node_.get(), "camera/image", cameraCallback, "raw", custom_qos);
+auto pub = image_transport::create_camerta_publisher(node_.get(), "camera/image", custom_qos);
+```
+
+Getting available transports is available via free functions as well:
+
+```
+auto declared = image_transport::getDeclaredTransports();
+auto loadable = image_transport::getLoadableTransports();
+```
