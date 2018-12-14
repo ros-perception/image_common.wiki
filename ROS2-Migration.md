@@ -1,0 +1,59 @@
+# Overview 
+
+The ROS2 port of the `image_common` stack allows users to continue using familiar ROS concepts, such as `camera_info_manager` and `image_transport` in the ROS2 ecosystem.
+
+## Migration from ROS
+
+Since the concept of `ros::NodeHandle` does not exist in ROS2, the `image_transport::ImageTransport` object now operates on a `rclcpp::Node*`
+
+### ROS1 ImageTransport
+```
+// Use the image_transport classes instead.
+#include <ros/ros.h>
+#include <image_transport/image_transport.h>
+
+void imageCallback(const sensor_msgs::ImageConstPtr& msg)
+{
+  // ...
+}
+
+ros::NodeHandle nh;
+image_transport::ImageTransport it(nh);
+image_transport::Subscriber sub = it.subscribe("in_image_base_topic", 1, imageCallback);
+image_transport::Publisher pub = it.advertise("out_image_base_topic", 1);
+```
+
+### ROS2 ImageTransport
+```
+#include "rclcpp/rclcpp.hpp"
+#include "image_transport/image_transport.h"
+
+void imageCallback(const sensor_msgs::msg::Image::ConstSharedPtr & msg) 
+{
+  // ...
+}
+
+auto node_ = rclcpp::Node::make_shared("test_subscriber");
+image_transport::ImageTransport it(node_.get());
+auto sub = it.subscribe("in_image_base_topic", 1, imageCallback);
+auto pub = it.advertise("out_image_base_topic", 1);
+```
+
+### ROS2 ImageTransport (free functions)
+
+Alternatively, there are free functions that can be used without creating the `ImageTransport` object.  These methods are closer to the way that the `rclcpp` API works, and also support passing custom QoS settings to the underlying `RMW` implementation
+
+```
+#include "rclcpp/rclcpp.hpp"
+#include "image_transport/image_transport.h"
+
+void imageCallback(const sensor_msgs::msg::Image::ConstSharedPtr & msg) 
+{
+  // ...
+}
+
+auto node_ = rclcpp::Node::make_shared("test_subscriber");
+rmw_qos_profile_t custom_qos = rmw_qos_profile_default;  // Could be any of the profiles or completely custom
+auto sub = image_transport::create_subscription(node_.get(), "in_image_base_topic", imageCallback, "raw", custom_qos);
+auto pub = image_transport::create_publisher(node_.get(), "out_image_base_topic", custom_qos);
+```
