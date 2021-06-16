@@ -90,7 +90,7 @@ void cameraCallback(
 auto node_ = rclcpp::Node::make_shared("test_subscriber");
 rmw_qos_profile_t custom_qos = rmw_qos_profile_default;  // Could be any of the profiles or completely custom
 auto sub = image_transport::create_camera_subscription(node_.get(), "camera/image", cameraCallback, "raw", custom_qos);
-auto pub = image_transport::create_camerta_publisher(node_.get(), "camera/image", custom_qos);
+auto pub = image_transport::create_camera_publisher(node_.get(), "camera/image", custom_qos);
 ```
 
 Getting available transports is available via free functions as well:
